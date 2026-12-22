@@ -15,3 +15,4 @@ try:
     print(d)
 except Exception as e:
     print("Не удалось создать датасет, смотрите help() выше:", repr(e))
+

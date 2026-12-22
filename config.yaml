@@ -27,7 +27,7 @@ train:
   lr: 0.001
   amp: true
   class_weights: true
-  save_every_epoch: true
+  save_last_and_best_only: true
 
 uncertainty:
   tta_rotations: 8
