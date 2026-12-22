@@ -1,0 +1,10 @@
+data/
+docs/
+checkpoints/
+*.pt
+*.pth
+*.obj
+*.stl
+__pycache__/
+.ipynb_checkpoints/
+.venv/

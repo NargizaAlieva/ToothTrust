@@ -1,0 +1,38 @@
+seed: 42
+seeds_ensemble: [42, 43, 44]
+
+paths:
+  data_root: data
+  teeth3ds: data/Teeth3DS
+  poseidon3d: data/Poseidon3D
+  iosseg3d: data/3D-IOSSeg
+  results: results
+  checkpoints: checkpoints
+
+data:
+  num_points_train: 8192
+  num_points_eval: 16384
+  num_classes: 17
+  split: official
+
+model:
+  name: dgcnn
+  k: 20
+  emb_dims: 1024
+  dropout: 0.5
+
+train:
+  batch_size: 4
+  epochs: 100
+  lr: 0.001
+  amp: true
+  class_weights: true
+  save_every_epoch: true
+
+uncertainty:
+  tta_rotations: 8
+  temperature_scaling: true
+
+finetune:
+  n_scans: [5, 10, 20]
+  repeats: 3
