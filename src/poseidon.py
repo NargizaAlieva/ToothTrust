@@ -7,9 +7,10 @@ from src.safe_pickle import load_pickle
 
 GUM_FACE_LABEL = 17
 VARIANTS = ("right_first", "left_first")
+DEFAULT_VARIANT = "left_first"
 
 
-def slot_to_class(slot, variant="right_first"):
+def slot_to_class(slot, variant=DEFAULT_VARIANT):
     if variant == "right_first":
         return 9 - slot if slot <= 8 else slot
     if variant == "left_first":
@@ -17,7 +18,7 @@ def slot_to_class(slot, variant="right_first"):
     raise ValueError(f"неизвестный вариант: {variant}")
 
 
-def face_classes(face_labels, region_mapping, variant="right_first"):
+def face_classes(face_labels, region_mapping, variant=DEFAULT_VARIANT):
     labels = np.asarray(face_labels)
     if len(region_mapping) != 17 or region_mapping[0] != -1:
         raise ValueError(f"неожиданный mapping: {region_mapping}")
@@ -34,7 +35,7 @@ def face_classes(face_labels, region_mapping, variant="right_first"):
     return classes
 
 
-def load_scan(root, record, jaw, variant="right_first"):
+def load_scan(root, record, jaw, variant=DEFAULT_VARIANT):
     root = Path(root)
     case = root / record["case_path"]
     stl = root / record[f"{jaw}_paths"][0]
