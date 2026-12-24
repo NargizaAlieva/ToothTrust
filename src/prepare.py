@@ -40,7 +40,7 @@ def prepare_poseidon(root, out_dir, num_points=16384, variant=DEFAULT_VARIANT, s
     out_dir.mkdir(parents=True, exist_ok=True)
     meta = json.load(open(root / "data" / "metadata.json", encoding="utf-8"))
     splits = read_splits(root / "data" / "split.txt")
-    rows = []
+    rows, failed = [], []
     for record in meta:
         for jaw in ("maxilla", "mandible"):
             if not record[f"{jaw}_paths"]:
@@ -49,7 +49,16 @@ def prepare_poseidon(root, out_dir, num_points=16384, variant=DEFAULT_VARIANT, s
             if target.exists():
                 classes = np.load(target)["classes"]
             else:
-                points, normals, classes = sample_scan(root, record, jaw, variant, num_points, seed + int(record["id"]))
+                try:
+                    points, normals, classes = sample_scan(root, record, jaw, variant, num_points, seed + int(record["id"]))
+                except ValueError as error:
+                    failed.append({
+                        "id": record["id"],
+                        "jaw": jaw,
+                        "error": str(error),
+                        "region_mapping": [int(x) for x in record[f"{jaw}_region_mapping"]],
+                    })
+                    continue
                 np.savez_compressed(target, points=points, normals=normals, classes=classes.astype(np.int8))
             rows.append({
                 "id": record["id"],
@@ -60,4 +69,6 @@ def prepare_poseidon(root, out_dir, num_points=16384, variant=DEFAULT_VARIANT, s
             })
     index = pd.DataFrame(rows)
     index.to_csv(out_dir / "index.csv", index=False)
+    index.attrs["failed"] = failed
+    (out_dir / "failed.json").write_text(json.dumps(failed, ensure_ascii=False, indent=1))
     return index
